@@ -1,0 +1,63 @@
+# beenmap places file. Docs: https://github.com/YOUR-USERNAME/beenmap/blob/main/docs/data-format.md
+title: Places I've been
+subtitle: Exploring Nepal one district at a time
+map: nepal              # nepal | world | path/to/your.geojson
+
+# Districts you've been to but have no landmark pinned for (optional).
+# Run `beenmap regions nepal` to see every name.
+visited:
+  - Bhaktapur
+  - Lalitpur
+  - Chitwan
+
+places:
+  - name: Swayambhunath
+    lat: 27.7149
+    lon: 85.2904
+    date: 2024-03
+    category: Temple
+    note: The monkey temple. Go early for the sunrise over the valley.
+
+  - name: Phewa Lake
+    lat: 28.2096
+    lon: 83.9595
+    date: 2025-01
+    city: Pokhara
+    category: Nature
+    link: https://en.wikipedia.org/wiki/Phewa_Lake
+
+  - name: Lumbini
+    lat: 27.4833
+    lon: 83.2767
+    date: 2025-06
+    category: Heritage
+    note: Birthplace of the Buddha.
+  - name: Bhaktapur Durbar Square
+    lat: 27.6722
+    lon: 85.4278
+    date: 2023-10
+    category: Heritage
+  - name: Sarangkot
+    lat: 28.2439
+    lon: 83.9486
+    date: 2025-01
+    category: Nature
+    note: Sunrise over Annapurna and Machhapuchhre.
+  - name: Ilam Tea Gardens
+    lat: 26.9094
+    lon: 87.9282
+    date: 2022-04
+    category: Nature
+  - name: Janaki Mandir
+    lat: 26.7288
+    lon: 85.9254
+    date: 2023-02
+    category: Temple
+
+  - name: Mustang
+    lat: 28.8169
+    lon: 83.8718
+    date: 2017-01-10
+    category: Nature
+    note: Went with my school friends and had amazing experience. 
+

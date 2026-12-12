@@ -1,0 +1,8 @@
+title: Countries I've been to
+map: world
+color: "#2a9d8f"
+visited: [India, Bhutan, Thailand]
+places:
+  - {name: Swayambhunath, lat: 27.7149, lon: 85.2904, category: Temple}
+  - {name: Eiffel Tower, lat: 48.8584, lon: 2.2945, category: Landmark}
+  - {name: Tokyo Tower, lat: 35.6586, lon: 139.7454, category: Landmark}

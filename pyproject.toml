@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beenmap"
+dynamic = ["version"]
+description = "Shade the districts or countries you've visited and pin your landmarks on a static, embeddable SVG map."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Suman Pokhrel" }]
+keywords = ["map", "travel", "svg", "static-site", "nepal", "districts", "choropleth"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=5.1"]
+dev = ["PyYAML>=5.1", "pytest>=7"]
+
+[project.scripts]
+beenmap = "beenmap.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/sumanpokhrel-11/beenmap"
+Issues = "https://github.com/sumanpokhrel-11/beenmap/issues"
+
+[tool.setuptools.dynamic]
+version = { attr = "beenmap.__version__" }
+
+[tool.setuptools.package-data]
+beenmap = ["template.html", "maps/*.json", "maps/LICENSES.md"]

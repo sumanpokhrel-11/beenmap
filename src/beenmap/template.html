@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="beenmap {{VERSION}}">
+<title>{{TITLE}}</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --hover:#f2f2f7;
+          --land:#e9e9ee; --border:#fff; --outline:#8e8e93; --visited:{{COLOR}}; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1c1e; --fg:#f5f5f7; --muted:#a1a1a6; --line:#38383a; --hover:#2c2c2e;
+            --land:#3a3a3c; --border:#1c1c1e; --outline:#8e8e93; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--fg); }
+  button { font: inherit; color: inherit; }
+
+  #side { width: 320px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
+  .no-sidebar #side { display: none; }
+  header { padding: 16px 16px 4px; }
+  h1 { font-size: 18px; margin: 0; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+  .sub:empty { display: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 10px 16px; }
+  .stats b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stats span { color: var(--muted); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 16px 8px; font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; flex: none; }
+  .sq { border-radius: 3px; }
+  #q { margin: 4px 16px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+       background: var(--bg); color: var(--fg); font: inherit; }
+  #filter { display: none; margin: 0 16px 8px; padding: 6px 10px; border-radius: 8px; background: var(--hover);
+            font-size: 13px; justify-content: space-between; align-items: center; }
+  #filter.on { display: flex; }
+  #filter button { border: 0; background: none; cursor: pointer; color: var(--muted); text-decoration: underline; padding: 0; }
+  ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; border-top: 1px solid var(--line); }
+  li button { all: unset; box-sizing: border-box; width: 100%; padding: 9px 16px; cursor: pointer; display: block; }
+  li button:hover, li button:focus-visible { background: var(--hover); }
+  li button:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; }
+  .meta { color: var(--muted); font-size: 12px; padding-left: 16px; }
+  .empty { padding: 12px 16px; color: var(--muted); }
+  footer { padding: 6px 16px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); }
+  footer a { color: inherit; }
+
+  #stage { flex: 1; position: relative; min-width: 0; min-height: 260px; overflow: hidden; }
+  svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
+  svg.drag { cursor: grabbing; }
+  #regions path { fill: var(--land); stroke: var(--border); stroke-width: 0.8; vector-effect: non-scaling-stroke;
+                  stroke-linejoin: round; transition: fill .15s; }
+  #regions path.v { fill: var(--visited); }
+  #regions path:hover { fill: color-mix(in srgb, var(--land) 70%, var(--fg)); }
+  #regions path.v:hover { fill: color-mix(in srgb, var(--visited) 80%, #000); }
+  #regions path.sel { stroke: var(--fg); stroke-width: 2; }
+  #outline { fill: none; stroke: var(--outline); stroke-width: 1.4; vector-effect: non-scaling-stroke; pointer-events: none; }
+  #pins circle { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+  #pins circle.dim { opacity: .15; pointer-events: none; }
+
+  .ctrl { position: absolute; top: 12px; left: 12px; display: flex; flex-direction: column; border-radius: 8px;
+          overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .ctrl button { width: 34px; height: 34px; border: 0; background: var(--bg); cursor: pointer; font-size: 18px; line-height: 1; }
+  .ctrl button + button { border-top: 1px solid var(--line); }
+  .ctrl button:hover { background: var(--hover); }
+  #tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); padding: 4px 8px;
+         border-radius: 6px; font-size: 12px; white-space: nowrap; display: none; z-index: 2; }
+  #card { position: absolute; right: 12px; top: 12px; width: min(300px, calc(100% - 70px)); background: var(--bg);
+          border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.25); padding: 14px 16px; display: none; z-index: 3; }
+  #card h3 { margin: 0 24px 2px 0; font-size: 16px; }
+  #card p { margin: 6px 0 0; }
+  #card img { display: block; width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-top: 8px; }
+  #card .x { position: absolute; top: 8px; right: 8px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+  #card .meta { padding: 0; }
+  .credit { position: absolute; right: 8px; bottom: 6px; font-size: 11px; color: var(--muted); }
+  .credit a { color: inherit; }
+
+  @media (max-width: 700px) {
+    body { flex-direction: column-reverse; }
+    #side { width: auto; height: 45%; border-right: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body class="{{BODY_CLASS}}">
+<aside id="side">
+  <header><h1>{{TITLE}}</h1><p class="sub">{{SUBTITLE}}</p></header>
+  <div class="stats">{{STATS}}</div>
+  <div class="legend" id="legend"></div>
+  <input id="q" type="search" placeholder="Search places" aria-label="Search places">
+  <div id="filter"><span id="filterText"></span><button type="button" id="clear">Show all</button></div>
+  <ul id="list"></ul>
+  <footer>Made with <a href="https://pypi.org/project/beenmap/">beenmap</a></footer>
+</aside>
+<main id="stage">
+  <svg id="map" viewBox="0 0 {{W}} {{H}}" role="img" aria-label="Map of visited places">
+    <g id="regions">{{PATHS}}</g>
+    <path id="outline" d="{{OUTLINE}}"/>
+    <g id="pins"></g>
+  </svg>
+  <div class="ctrl">
+    <button type="button" id="zin" aria-label="Zoom in">+</button>
+    <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="zreset" aria-label="Reset view">&#8634;</button>
+  </div>
+  <div id="tip"></div>
+  <div id="card" role="dialog" aria-live="polite"></div>
+  <div class="credit">{{CREDIT}}</div>
+</main>
+<script>
+(function () {
+  var CONFIG = {{CONFIG}};
+  var W = {{W}}, H = {{H}};
+  var PALETTE = ["#3a86ff", "#2a9d8f", "#8e5ad8", "#e9c46a", "#ff70a6", "#6a994e", "#d62828", "#264653"];
+  var places = CONFIG.places, regions = CONFIG.regions;
+  var svg = document.getElementById("map"), stage = document.getElementById("stage");
+  var tip = document.getElementById("tip"), card = document.getElementById("card");
+  var pinLayer = document.getElementById("pins"), list = document.getElementById("list");
+  var colors = {}, query = "", regionFilter = null;
+  var vb = { x: 0, y: 0, w: W, h: H };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;   // user data is always set as text, never parsed as HTML
+    return e;
+  }
+  function colorFor(p) {
+    var c = p.category || "Place";
+    if (!(c in colors)) colors[c] = PALETTE[Object.keys(colors).length % PALETTE.length];
+    return colors[c];
+  }
+  function meta(p) {
+    return [p.city || p.region, p.date].filter(Boolean).join(" · ");
+  }
+
+  // ---- view box: zoom and pan
+  function apply() {
+    svg.setAttribute("viewBox", [vb.x, vb.y, vb.w, vb.h].join(" "));
+    var px = Math.max(vb.w / svg.clientWidth, vb.h / svg.clientHeight) || 1;   // svg units per screen pixel
+    places.forEach(function (p) { p.dot.setAttribute("r", 6 * px); });
+  }
+  function zoom(f, cx, cy) {
+    var w = Math.min(W * 1.2, Math.max(W / 40, vb.w / f)), k = w / vb.w;
+    if (cx == null) { cx = vb.x + vb.w / 2; cy = vb.y + vb.h / 2; }
+    vb = { x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w: w, h: vb.h * k };
+    apply();
+  }
+  function toSvg(ev) {
+    var r = svg.getBoundingClientRect(), s = Math.max(vb.w / r.width, vb.h / r.height);
+    var ox = (r.width * s - vb.w) / 2, oy = (r.height * s - vb.h) / 2;   // letterboxing from preserveAspectRatio
+    return [vb.x - ox + (ev.clientX - r.left) * s, vb.y - oy + (ev.clientY - r.top) * s, s];
+  }
+  function focus(x, y, w) {
+    w = Math.min(vb.w, w); var h = w * H / W;
+    vb = { x: x - w / 2, y: y - h / 2, w: w, h: h }; apply();
+  }
+  svg.addEventListener("wheel", function (e) {
+    e.preventDefault(); var p = toSvg(e); zoom(e.deltaY < 0 ? 1.25 : 0.8, p[0], p[1]);
+  }, { passive: false });
+  var drag = null, dragged = false;   // dragged: the last gesture was a pan, so ignore its click
+  svg.addEventListener("pointerdown", function (e) {
+    dragged = false;
+    drag = { x: e.clientX, y: e.clientY, vx: vb.x, vy: vb.y, s: toSvg(e)[2], moved: false };
+  });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    if (!drag.moved) { drag.moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); tip.style.display = "none"; }
+    vb.x = drag.vx - dx * drag.s; vb.y = drag.vy - dy * drag.s; apply();
+  });
+  window.addEventListener("pointerup", function () {
+    dragged = !!(drag && drag.moved);
+    drag = null; svg.classList.remove("drag");
+  });
+  document.getElementById("zin").onclick = function () { zoom(1.5); };
+  document.getElementById("zout").onclick = function () { zoom(1 / 1.5); };
+  document.getElementById("zreset").onclick = function () { vb = { x: 0, y: 0, w: W, h: H }; apply(); };
+  window.addEventListener("resize", apply);
+
+  // ---- tooltip
+  function showTip(e, text) {
+    if (drag && drag.moved) return;
+    var r = stage.getBoundingClientRect();
+    tip.textContent = text; tip.style.display = "block";
+    var x = e.clientX - r.left + 12, y = e.clientY - r.top + 12;
+    if (x + tip.offsetWidth > r.width) x -= tip.offsetWidth + 24;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.style.display = "none"; }
+
+  // ---- regions
+  var paths = document.querySelectorAll("#regions path");
+  paths.forEach(function (path) {
+    var r = regions[+path.getAttribute("data-i")];
+    var label = r.name + (r.group ? ", " + r.group + (CONFIG.groupUnit ? " " + CONFIG.groupUnit : "") : "") + (r.visited
+      ? " · visited" + (r.count ? " (" + r.count + (r.count > 1 ? " places)" : " place)") : "")
+      : " · not yet");
+    path.addEventListener("mousemove", function (e) { showTip(e, label); });
+    path.addEventListener("mouseleave", hideTip);
+    path.addEventListener("click", function () {
+      if (dragged || !r.visited) return;
+      setRegion(regionFilter === r.name ? null : r.name);
+    });
+  });
+  function setRegion(name) {
+    regionFilter = name;
+    paths.forEach(function (p) { p.classList.toggle("sel", regions[+p.getAttribute("data-i")].name === name); });
+    document.getElementById("filter").classList.toggle("on", !!name);
+    document.getElementById("filterText").textContent = name ? "In " + name : "";
+    refresh();
+  }
+  document.getElementById("clear").onclick = function () { setRegion(null); };
+
+  // ---- pins and place card
+  var NS = "http://www.w3.org/2000/svg";
+  function openCard(p) {
+    card.textContent = "";
+    var x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close");
+    x.onclick = function () { card.style.display = "none"; };
+    card.appendChild(x);
+    card.appendChild(el("h3", "", p.name));
+    var m = [p.city, p.region, p.country].filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(", ");
+    card.appendChild(el("div", "meta", [m, p.date].filter(Boolean).join(" · ")));
+    if (p.note) card.appendChild(el("p", "", p.note));
+    if (p.photo) { var img = el("img"); img.src = p.photo; img.alt = p.name; img.loading = "lazy"; card.appendChild(img); }
+    if (p.link) {
+      var a = el("a", "", "More →"); a.href = p.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+      card.appendChild(el("p")).appendChild(a);
+    }
+    card.style.display = "block";
+  }
+  places.forEach(function (p) {
+    var c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("fill", colorFor(p));
+    c.addEventListener("mousemove", function (e) { showTip(e, p.name); });
+    c.addEventListener("mouseleave", hideTip);
+    c.addEventListener("click", function (e) { e.stopPropagation(); if (!dragged) openCard(p); });
+    pinLayer.appendChild(c); p.dot = c;
+  });
+
+  // ---- legend
+  var legend = document.getElementById("legend");
+  function legendItem(color, text, square) {
+    var s = el("span"), d = el("span", "dot" + (square ? " sq" : "")); d.style.background = color;
+    s.appendChild(d); s.appendChild(document.createTextNode(text)); legend.appendChild(s);
+  }
+  legendItem("var(--visited)", "Visited " + CONFIG.unit, true);
+  if (Object.keys(colors).length > 1) Object.keys(colors).forEach(function (c) { legendItem(colors[c], c); });
+
+  // ---- list (newest first, undated last)
+  places.slice().sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); }).forEach(function (p) {
+    var li = el("li"), btn = el("button"), dot = el("span", "dot");
+    btn.type = "button"; dot.style.background = colorFor(p);
+    btn.appendChild(dot); btn.appendChild(document.createTextNode(p.name));
+    if (meta(p)) btn.appendChild(el("div", "meta", meta(p)));
+    btn.addEventListener("click", function () { focus(p.x, p.y, W / 5); openCard(p); });
+    li.appendChild(btn); list.appendChild(li); p.item = li;
+  });
+  var empty = el("li", "empty", places.length ? "No matching places" : "No pinned places yet");
+  list.appendChild(empty);
+
+  function refresh() {
+    var shown = 0;
+    places.forEach(function (p) {
+      var hit = (!regionFilter || p.region === regionFilter) &&
+        (!query || [p.name, p.city, p.region, p.country, p.category, p.note].join(" ").toLowerCase().indexOf(query) !== -1);
+      p.item.hidden = !hit; p.dot.classList.toggle("dim", !hit); shown += hit;
+    });
+    empty.hidden = shown > 0;
+  }
+  document.getElementById("q").addEventListener("input", function (e) { query = e.target.value.trim().toLowerCase(); refresh(); });
+
+  refresh();
+  apply();
+})();
+</script>
+</body>
+</html>
