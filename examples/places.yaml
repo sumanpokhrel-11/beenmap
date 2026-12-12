@@ -9,6 +9,11 @@ visited:
   - Bhaktapur
   - Lalitpur
   - Chitwan
+  - Rupandehi
+  - Gulmi
+  - Arghakhanchi
+  - Baglung
+  - Makwanpur
 
 places:
   - name: Swayambhunath
@@ -59,5 +64,4 @@ places:
     lon: 83.8718
     date: 2017-01-10
     category: Nature
-    note: Went with my school friends and had amazing experience. 
-
+    note: Went with my school friends and had amazing experience.

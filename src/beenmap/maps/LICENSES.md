@@ -5,13 +5,15 @@ The built-in maps are simplified versions of the following data sets.
 
 ## nepal.json
 
-District and province boundaries from geoJSON-Nepal
-(https://github.com/mesaugat/geoJSON-Nepal), files `nepal-districts-new.geojson`
-and `nepal-states.geojson`.
+District and province boundaries from nepal-geojson
+(https://github.com/Acesmndr/nepal-geojson), files
+`generated-geojson/nepal-with-districts-acesmndr.geojson` and
+`generated-geojson/nepal-with-provinces-acesmndr.geojson`. These follow Nepal's
+official 2020 map, including Lipulekh, Kalapani and Limpiyadhura.
 
 The MIT License (MIT)
 
-Copyright (c) 2013 - present Saugat Acharya
+Copyright (c) 2018 Aashish Manandhar
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -9,7 +9,7 @@ You need a GeoJSON `FeatureCollection` where each feature is a `Polygon` or `Mul
 - **geoBoundaries** (<https://www.geoboundaries.org/>) has administrative boundaries for almost every country at several levels (ADM1 for states or provinces, ADM2 for districts). Name property: `shapeName`.
 - **Natural Earth** (<https://www.naturalearthdata.com/>) has admin-1 states and provinces worldwide. Name property: `name`.
 - **GADM** (<https://gadm.org/>) is very detailed. Check its licence before redistributing.
-- Many countries have community repositories on GitHub, like geoJSON-Nepal.
+- Many countries have community repositories on GitHub, like nepal-geojson.
 
 Always check the data licence and credit the source on your site.
 

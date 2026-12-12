@@ -20,6 +20,7 @@
 
   #side { width: 320px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; }
   .no-sidebar #side { display: none; }
+  #toggle { display: none; }
   header { padding: 16px 16px 4px; }
   h1 { font-size: 18px; margin: 0; }
   .sub { color: var(--muted); margin: 2px 0 0; }
@@ -76,14 +77,25 @@
   .credit a { color: inherit; }
 
   @media (max-width: 700px) {
+    /* Phones: the map takes the screen, the panel is a compact bar until "Show list" is tapped. */
     body { flex-direction: column-reverse; }
-    #side { width: auto; height: 45%; border-right: 0; border-top: 1px solid var(--line); }
+    #side { width: auto; border-right: 0; border-top: 1px solid var(--line); position: relative; }
+    header { padding: 10px 120px 0 16px; }
+    h1 { font-size: 16px; }
+    .stats { padding: 6px 16px; gap: 2px 12px; }
+    .stats b { display: inline; font-size: 14px; margin-right: 3px; }
+    #toggle:not([hidden]) { display: block; position: absolute; top: 8px; right: 12px; padding: 6px 12px; border: 1px solid var(--line);
+              border-radius: 8px; background: var(--hover); cursor: pointer; font-size: 13px; }
+    body.open #side { height: 60%; }
+    body:not(.open) .sub, body:not(.open) #q, body:not(.open) #filter,
+    body:not(.open) #list, body:not(.open) footer { display: none; }
   }
 </style>
 </head>
 <body class="">
 <aside id="side">
   <header><h1>Countries I&#x27;ve been to</h1><p class="sub"></p></header>
+  <button type="button" id="toggle" aria-expanded="false" aria-controls="list"></button>
   <div class="stats"><div><b>3</b><span>places</span></div><div><b>6/240</b><span>countries</span></div></div>
   <div class="legend" id="legend"></div>
   <input id="q" type="search" placeholder="Search places" aria-label="Search places">
@@ -208,6 +220,7 @@
     paths.forEach(function (p) { p.classList.toggle("sel", regions[+p.getAttribute("data-i")].name === name); });
     document.getElementById("filter").classList.toggle("on", !!name);
     document.getElementById("filterText").textContent = name ? "In " + name : "";
+    if (name) setOpen(true);   // on phones, show the filtered list
     refresh();
   }
   document.getElementById("clear").onclick = function () { setRegion(null); };
@@ -269,10 +282,23 @@
     });
     empty.hidden = shown > 0;
   }
-  document.getElementById("q").addEventListener("input", function (e) { query = e.target.value.trim().toLowerCase(); refresh(); });
+  var q = document.getElementById("q");
+  q.hidden = places.length < 10;   // a short list doesn't need searching
+  q.addEventListener("input", function (e) { query = e.target.value.trim().toLowerCase(); refresh(); });
+
+  // ---- phone layout: collapse the panel to a bar under the map
+  var toggle = document.getElementById("toggle");
+  function setOpen(open) {
+    document.body.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open);
+    toggle.textContent = open ? "Hide list" : "Show list (" + places.length + ")";
+    apply();   // the map area changed size
+  }
+  toggle.onclick = function () { setOpen(!document.body.classList.contains("open")); };
+  toggle.hidden = !places.length;
 
   refresh();
-  apply();
+  setOpen(false);
 })();
 </script>
 </body>

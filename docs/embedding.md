@@ -38,7 +38,7 @@ For a small map in a blog post or an "About me" section, build a version without
 beenmap build places.yaml -o travels-mini.html --no-sidebar
 ```
 
-Below 700px wide, the page stacks the list under the map automatically, so the full version also works inside a narrow iframe.
+Below 700px wide, such as on a phone, the map takes most of the space and the title and stats shrink to a bar under it. A "Show list" button opens the list of places. Tapping a visited district opens the list filtered to that district. The full version therefore also works inside a narrow iframe.
 
 The mouse wheel zooms the map while the pointer is over it. On a long page with an embedded map, visitors scroll past it by keeping the pointer outside the frame. The zoom buttons work everywhere, including touch screens.
 

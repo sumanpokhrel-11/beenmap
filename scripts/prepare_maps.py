@@ -3,8 +3,10 @@
 You only need this to update or add a built-in map. Normal users never run it.
 
 Sources (download them into one folder and pass its path):
-  geojson-nepal/   https://github.com/mesaugat/geoJSON-Nepal  (MIT, (c) Saugat Acharya)
-                   nepal-districts-new.geojson, nepal-states.geojson
+  nepal-geojson/   https://github.com/Acesmndr/nepal-geojson  (MIT, (c) Aashish Manandhar)
+                   generated-geojson/nepal-with-districts-acesmndr.geojson,
+                   generated-geojson/nepal-with-provinces-acesmndr.geojson
+                   (Nepal's 2020 map, with Lipulekh, Kalapani and Limpiyadhura)
   world-atlas/     https://www.npmjs.com/package/world-atlas v2 (ISC, Natural Earth data, public domain)
                    countries-50m.json
 
@@ -78,20 +80,24 @@ def polygons(geom):
 
 
 def nepal(src):
-    districts = json.loads((src / "geojson-nepal" / "nepal-districts-new.geojson").read_text())
-    states = json.loads((src / "geojson-nepal" / "nepal-states.geojson").read_text())
+    base = src / "nepal-geojson" / "generated-geojson"
+    districts = json.loads((base / "nepal-with-districts-acesmndr.geojson").read_text())
+    states = json.loads((base / "nepal-with-provinces-acesmndr.geojson").read_text())
     eps, digits = 0.004, 3
     regions = []
     for f in districts["features"]:
         rings = [r for poly in polygons(f["geometry"]) for ring in poly
                  if (r := simplify_ring(ring, eps, digits))]
-        regions.append({"name": f["properties"]["DIST_EN"],
-                        "group": PROVINCES[f["properties"]["ADM1_EN"]], "rings": rings})
+        name = f["properties"]["DISTRICT"].title()   # source is upper case, e.g. "EASTERN RUKUM"
+        regions.append({"name": NEPAL_ALIASES.get(name, name),   # keep the names earlier versions used
+                        "group": PROVINCES[str(f["properties"]["PROVINCE"])], "rings": rings})
+    if len({r["name"] for r in regions}) != 77:
+        sys.exit("nepal: expected 77 uniquely named districts")
     outlines = [r for f in states["features"] for poly in polygons(f["geometry"])
                 for r in [simplify_ring(poly[0], eps, digits)] if r]
     return {"title": "Nepal", "unit": "district", "units": "districts",
             "group_unit": "province", "group_units": "provinces",
-            "credit": 'Boundaries: <a href="https://github.com/mesaugat/geoJSON-Nepal">geoJSON-Nepal</a> (MIT)',
+            "credit": 'Boundaries: <a href="https://github.com/Acesmndr/nepal-geojson">nepal-geojson</a> (MIT)',
             "aliases": NEPAL_ALIASES, "regions": sorted(regions, key=lambda r: r["name"]),
             "outlines": outlines}
 
