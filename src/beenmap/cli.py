@@ -7,7 +7,7 @@ from pathlib import Path
 from . import BeenmapError, __version__, build, builtin_maps, load_map
 
 SAMPLE = """\
-# beenmap places file. Docs: https://github.com/YOUR-USERNAME/beenmap/blob/main/docs/data-format.md
+# beenmap places file. Docs: https://github.com/sumanpokhrel-11/beenmap/blob/main/docs/data-format.md
 title: Places I've been
 subtitle: Exploring Nepal one district at a time
 map: nepal              # nepal | world | path/to/your.geojson
